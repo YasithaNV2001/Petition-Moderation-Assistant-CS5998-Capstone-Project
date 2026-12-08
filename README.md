@@ -89,15 +89,39 @@ Then run the notebooks in order, with the `.venv` Python as the kernel (in VS Co
 | `notebooks/colab_test_logits.ipynb` | Google Colab: the fine-tuned DistilRoBERTa scores the test and out-of-scope petitions (labels are not read) |
 | `notebooks/09_final_evaluation.ipynb` | the one evaluation on the test split: 2×2 comparison with confidence intervals, McNemar tests, calibration, review flag, retrieval on both pools, out-of-scope test |
 | `notebooks/10_error_analysis.ipynb` | where and why the final model is wrong on test: confusions, review flag, duplicates rescued by retrieval, 105 errors read and categorised |
+| `notebooks/11_pipeline_check.ipynb` | the moderation pipeline gives exactly 09's results; agreement and speed with the models running on the laptop CPU; example queue |
 
 The three Colab notebooks (`colab_gpu`, `05_baseline_classifier`, `colab_test_logits`) read the files of
 `data/processed/` from a Google Drive folder (`DRIVE_DIR` in their first cell), take `src/` from this repository and
 write their outputs back to Drive.
+
+### Moderation queue
+
+`src/pipeline.py` turns new petitions into an Excel moderation queue. For each petition it finds the 5 open
+petitions it most likely duplicates, suggests one of the 7 outcomes with a confidence, and flags it for review when
+the confidence is below 0.75. It uses only the frozen settings (`reports/frozen_config.json`) and the saved models; it
+trains nothing, and the moderator makes every decision.
+
+```
+.venv\Scripts\python.exe src\pipeline.py --input petitions.csv --output queue.xlsx
+```
+
+The input is a CSV or Excel file with the columns `action` (title) and `background`; `additional_details`, `id` and
+`decision_time` are optional, and any other column is ignored. Without a `decision_time`, a petition is compared with
+the petitions open at the end of the data (25 Sep 2026; change it with `--as-of`). The queue has three sheets: Queue
+(one row per petition, least confident first), Candidates (the 5 possible duplicates with links) and About (the
+settings). It runs on a CPU: loading takes about 15–30 s, then about 0.1–0.15 s per petition. To try it, use the
+25 test petitions in `reports/example_input.csv`; `reports/example_queue.xlsx` shows the queue they give.
+
+It needs `models/distilroberta`, `models/fusion`, `data/processed/` with the MiniLM vectors (all made by the notebooks
+above) and the MiniLM model saved once with
+`.venv\Scripts\python.exe -c "from sentence_transformers import SentenceTransformer as S; S('sentence-transformers/all-MiniLM-L6-v2').save('models/minilm')"`.
 
 ## Status
 
 - [x] Project definition and data collection (Milestone 1)
 - [x] Preprocessing, EDA, baseline and improved models, evaluated on validation
 - [x] Final evaluation on the test split and error analysis
-- [ ] Moderation pipeline (Excel queue) and Streamlit app (in progress)
+- [x] Moderation pipeline (Excel queue), checked against the test results
+- [ ] Streamlit app (in progress)
 - [ ] Final report

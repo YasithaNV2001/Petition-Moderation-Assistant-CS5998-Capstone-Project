@@ -1,4 +1,6 @@
 # Python 3.12.10 on Windows 11. Setup: see "How to run" in README.md.
+# torch is taken from the CPU-only index: the laptop has no CUDA GPU (GPU work ran on Colab).
+--extra-index-url https://download.pytorch.org/whl/cpu
 numpy==2.5.4
 pandas==3.1.0
 pyarrow==26.0.0
@@ -8,3 +10,9 @@ matplotlib==3.11.2
 nltk==3.10.4
 ipykernel==7.4.0
 nbconvert==7.17.2
+# pipeline and app: run the saved models on the CPU, write the Excel queue, show the dashboard
+torch==2.14.1
+transformers==5.22.1
+sentence-transformers==5.7.0
+openpyxl==3.1.5
+streamlit==1.68.0

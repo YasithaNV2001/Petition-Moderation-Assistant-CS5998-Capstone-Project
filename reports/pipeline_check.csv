@@ -1,0 +1,32 @@
+section,check,value,expected
+"1 test, cached",rebuilt text = cleaned text of 02,1.0,1
+"1 test, cached",similarity features = 08,1.0,1
+"1 test, cached",max |probability difference| vs 09,0.0,0
+"1 test, cached",same suggestion as 09,1.0,1
+"1 test, cached",same review flag as 09,1.0,1
+"1 test, cached",accuracy,0.7597864768683275,0.7598
+"1 test, cached",not flagged,0.6120996441281139,0.6120996441281139
+"1 test, cached",duplicate queries with the same top-5 hit as 09,1.0,1
+"1 test, cached",duplicate queries with the same top-1 hit as 09,1.0,1
+"1 test, cached","Recall@5, hybrid, open pool",0.9409722222222222,0.941
+"1 test, cached","Recall@1, hybrid, open pool",0.6851851851851852,0.6852
+"1 test, cached",petitions in their own top 5,0.0,0
+"1 out-of-scope, cached",similarity features = 08,1.0,1
+"1 out-of-scope, cached",table equal to 09 (reports/test_out_of_scope.csv),1.0,1
+"1 out-of-scope, cached",safe (rejection class + flagged),0.6015801354401806,0.6015801354401806
+"2 live, 1,000 test",MiniLM vector: lowest cosine live vs Colab,0.9999987483024597,
+"2 live, 1,000 test",DistilRoBERTa: max |logit difference| live vs Colab,3.0279159545898438e-05,
+"2 live, 1,000 test",max |top-1 similarity difference|,0.000286102294921875,
+"2 live, 1,000 test",max |probability difference| vs 09,0.0007264308019873655,
+"2 live, 1,000 test",median |probability difference| vs 09,5.253285353790105e-05,
+"2 live, 1,000 test",same suggestion as 09,1.0,
+"2 live, 1,000 test",same review flag as 09,0.999,
+"2 live, 1,000 test",same top-5 duplicates (as a set),0.997,
+"2 live, 1,000 test",same top-1 duplicate,0.999,
+"2 live, 1,000 test",accuracy live,0.759,
+"2 live, 1,000 test",accuracy 09 on the same petitions,0.759,
+"2 live, speed","MiniLM vector, ms per petition",25.62444043159485,
+"2 live, speed","DistilRoBERTa logits, ms per petition",72.73190641403198,
+"2 live, speed","pool, duplicate search, features, fusion, ms per petition",8.565043687820435,
+"2 live, speed","total, ms per petition",106.92139053344727,
+"2 live, speed","loading once, s",16.780560970306396,
