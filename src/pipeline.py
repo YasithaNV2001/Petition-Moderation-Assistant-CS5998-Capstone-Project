@@ -209,7 +209,9 @@ class Assistant:
         results[P_COLUMNS] = probabilities
         results[SIMILARITY_COLUMNS] = features                   # pool_size here is the real size, before clipping
         found = pd.DataFrame([{"input_row": r, "id": i, **c} for r, i, cs in zip(frame["input_row"], frame["id"], candidates)
-                              for c in cs])
+                              for c in cs],
+                             columns=["input_row", "id", "rank", "candidate_id", "candidate_title", "similarity",
+                                      "hybrid_score"])           # fixed columns, also when no pool has a member
         return results, found
 
     def about(self):
@@ -230,8 +232,11 @@ class Assistant:
         ]
 
 
-def write_queue(results, candidates, path, about):
-    """Excel moderation queue with the sheets Queue (least confident first), Candidates and About."""
+def write_queue(results, candidates, path, about, decisions=None):
+    """Excel moderation queue with the sheets Queue (least confident first), Candidates and About.
+
+    decisions: optional {input_row: text} from the app; it adds a "moderator decision" column at the end.
+    """
     links = {r: g.sort_values("rank") for r, g in candidates.groupby("input_row")} if len(candidates) else {}
     queue = results.sort_values("confidence", kind="stable").reset_index(drop=True)
     sheet = pd.DataFrame({
@@ -245,6 +250,8 @@ def write_queue(results, candidates, path, about):
             if r in links and len(links[r]) >= k else "" for r in queue["input_row"]]
     sheet["open petitions searched"] = queue["pool_size"].astype(int)
     sheet["petition text"] = queue["text"]
+    if decisions is not None:
+        sheet["moderator decision"] = [decisions.get(r, "") for r in queue["input_row"]]
 
     found = candidates.rename(columns={"input_row": "row", "candidate_id": "candidate id", "candidate_title": "candidate title"})
     found = found[["row", "id", "rank", "candidate id", "candidate title", "similarity"]] if len(found) else found
@@ -258,7 +265,7 @@ def write_queue(results, candidates, path, about):
         info.to_excel(writer, sheet_name="About", index=False)
         book = writer.book
         style_sheet(book["Queue"], {"A": 6, "B": 9, "C": 45, "D": 17, "E": 11, "F": 8, "G": 22, "H": 50,
-                                    "I": 14, "J": 14, "K": 14, "L": 14, "M": 14, "N": 11, "O": 90})
+                                    "I": 14, "J": 14, "K": 14, "L": 14, "M": 14, "N": 11, "O": 90, "P": 40})
         style_sheet(book["Candidates"], {"A": 6, "B": 9, "C": 6, "D": 12, "E": 70, "F": 10, "G": 48})
         style_sheet(book["About"], {"A": 20, "B": 110})
 

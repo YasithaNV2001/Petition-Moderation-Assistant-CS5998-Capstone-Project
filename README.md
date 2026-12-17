@@ -117,11 +117,30 @@ It needs `models/distilroberta`, `models/fusion`, `data/processed/` with the Min
 above) and the MiniLM model saved once with
 `.venv\Scripts\python.exe -c "from sentence_transformers import SentenceTransformer as S; S('sentence-transformers/all-MiniLM-L6-v2').save('models/minilm')"`.
 
+### Dashboard
+
+`app/app.py` is a Streamlit dashboard on top of the same pipeline. Start it from the repository folder; it opens in
+the browser:
+
+```
+.venv\Scripts\python.exe -m streamlit run app\app.py
+```
+
+Pages: **Moderation queue** (the 25 example petitions or an uploaded CSV / Excel file, least confident first; click
+a row to open it; the Excel download), **Petition detail** (the suggestion, the probability of each outcome, the
+words of the baseline TF-IDF model behind it, the 5 possible duplicates side by side with their shared words marked,
+a one-click "reject as duplicate", and the moderator's decision with "save and go to the next petition"; decisions
+are added to the Excel download), **Try a petition** (type a new petition or load an example), **Results** (the test
+tables and figures from `reports/`) and **About** (the settings). Decisions are kept only while the browser tab is
+open, so download the Excel queue to keep them. The models load once, in about 30–40 s, and use
+about 1.6 GB of memory; besides the files listed above, it needs `models/tfidf_svc`. `.streamlit/config.toml` turns
+off Streamlit's usage statistics.
+
 ## Status
 
 - [x] Project definition and data collection (Milestone 1)
 - [x] Preprocessing, EDA, baseline and improved models, evaluated on validation
 - [x] Final evaluation on the test split and error analysis
 - [x] Moderation pipeline (Excel queue), checked against the test results
-- [ ] Streamlit app (in progress)
+- [x] Streamlit dashboard
 - [ ] Final report

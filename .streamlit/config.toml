@@ -1,0 +1,10 @@
+# Settings for the dashboard (app/app.py). Streamlit reads this file when it is started from the repository folder.
+
+[browser]
+gatherUsageStats = false   # send no usage statistics
+
+[client]
+toolbarMode = "viewer"     # hide the developer menu and the Deploy button
+
+[theme]
+base = "light"
